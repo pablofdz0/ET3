@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad usuario.
+ *
+ * @file usuario_tests.js
+ */
+
+/**
+ * Definición de los tests de usuario. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var usuario_def_tests = Array(
 
     //ADD
@@ -60,6 +72,12 @@ var usuario_def_tests = Array(
     Array("usuario", "id_rol", "select", 43, "Cumple todas las validaciones", 'valid', "SEARCH", true, "El id del rol es correcto.")
 );
 
+/**
+ * Pruebas de usuario. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var usuario_pruebas = Array(
 
     //ADD

@@ -1,3 +1,14 @@
+/**
+ * Textos de la interfaz y mensajes de error en español.
+ *
+ * @file Textos_ES.js
+ */
+
+/**
+ * Traducciones al español: clave (clase html o código de error) → texto.
+ *
+ * @type {Object<string, string>}
+ */
 var textos_ES = {
 
 	'text_titulo_app': 'Interfaz ET2 IU',

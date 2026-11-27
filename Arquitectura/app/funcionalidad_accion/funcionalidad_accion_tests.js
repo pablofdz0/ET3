@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad funcionalidad_accion.
+ *
+ * @file funcionalidad_accion_tests.js
+ */
+
+/**
+ * Definición de los tests de funcionalidad_accion. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var funcionalidad_accion_def_tests = Array(
 
     //SEARCH
@@ -10,6 +22,12 @@ var funcionalidad_accion_def_tests = Array(
     Array("funcionalidad_accion", "id_accion", "select", 6, "Cumple todas las validaciones", 'valid', "SEARCH", true, "El id de la acción es correcto.")
 );
 
+/**
+ * Pruebas de funcionalidad_accion. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var funcionalidad_accion_pruebas = Array(
 
     //SEARCH

@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad persona.
+ *
+ * @file persona_tests.js
+ */
+
+/**
+ * Definición de los tests de persona. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var persona_def_tests = Array(
 
     //ADD
@@ -137,6 +149,12 @@ var persona_def_tests = Array(
     Array("persona", "nuevo_foto_persona", "file", 102, "Cumple todas las validaciones", 'valid', "SEARCH", true, "La foto es correcta.")
 );
 
+/**
+ * Pruebas de persona. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var persona_pruebas = Array(
 
     //ADD

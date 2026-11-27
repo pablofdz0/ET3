@@ -1,14 +1,43 @@
+/**
+ * Clase entity_Test_Data: ejecución y presentación de las pruebas.
+ *
+ * @file Entity_Test_Data_Class.js
+ */
 
+
+/**
+ * Ejecución de las pruebas de validación de una entidad. Muestra el resultado en una ventana nueva.
+ *
+ * @class
+ * @extends Data_Test
+ */
 class entity_Test_Data extends Data_Test{
+    /**
+     * Crea el objeto de pruebas y las ejecuta para la entidad indicada.
+     *
+     * @param {Function} entidad Clase de la entidad a probar.
+     */
     constructor(entidad){
         super(entidad);
     }
 
+	/**
+	 * Ejecuta las pruebas de la entidad y abre una ventana nueva con la tabla de resultados.
+	 * Vacía antes contenedor_IU_form para que los campos de prueba no choquen con los del formulario.
+	 *
+	 * @returns {boolean} true si se ha abierto la ventana; false si el navegador la bloquea.
+	 */
 	data_test_class(){
 
 		
 		
 		this.dom = new entity_dom_fields();
+
+		// Las pruebas crean sus campos en contenedor_IU_form. Si ahí sigue el formulario de la
+		// entidad, hay ids duplicados y getElementById devuelve el campo del formulario (vacío)
+		// en vez del de la prueba, así que la primera prueba fallaba. Se vacía antes de empezar.
+		this.dom.vaciarDiv('contenedor_IU_form');
+		this.dom.hide_element('Div_IU_form');
 
 		var salidapruebas = this.data_test_data();
 		var html = this.construir_html_resultados(salidapruebas);
@@ -26,6 +55,13 @@ class entity_Test_Data extends Data_Test{
 
 	}
 
+	/**
+	 * Devuelve la traducción de una clave en el idioma activo o un texto por defecto si no existe.
+	 *
+	 * @param {string} clave Clave de traducción.
+	 * @param {string} pordefecto Texto si no hay traducción.
+	 * @returns {string} Texto traducido.
+	 */
 	texto(clave, pordefecto){
 		if ((window.traduccion) && (window.traduccion[clave] !== undefined) && (window.traduccion[clave] !== '')){
 			return window.traduccion[clave];
@@ -33,6 +69,12 @@ class entity_Test_Data extends Data_Test{
 		return pordefecto;
 	}
 
+	/**
+	 * Devuelve la descripción de una prueba en el idioma activo, añadiendo el valor numérico del test si lo tiene.
+	 *
+	 * @param {Object} prueba Resultado de una prueba (ver Data_Test.data_test_data).
+	 * @returns {string} Descripción traducida.
+	 */
 	descripcion_traducida(prueba){
 		if (window.traduccion === textos_ES){
 			return prueba.descripcion;
@@ -50,6 +92,12 @@ class entity_Test_Data extends Data_Test{
 		return frase;
 	}
 
+	/**
+	 * Construye la página html con el resumen y la tabla de resultados de las pruebas.
+	 *
+	 * @param {Array<Object>} salidapruebas Resultados devueltos por data_test_data.
+	 * @returns {string} Documento html completo.
+	 */
 	construir_html_resultados(salidapruebas){
 
 		var total = salidapruebas.length;

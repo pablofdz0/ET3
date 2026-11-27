@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad accion.
+ *
+ * @file accion_tests.js
+ */
+
+/**
+ * Definición de los tests de accion. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var accion_def_tests = Array(
 
     //ADD
@@ -48,6 +60,12 @@ var accion_def_tests = Array(
     Array("accion", "descrip_accion", "textarea", 33, "Cumple todas las validaciones", 'valid', "SEARCH", true, "La descripción de la acción es correcta.")
 );
 
+/**
+ * Pruebas de accion. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var accion_pruebas = Array(
 
     //ADD

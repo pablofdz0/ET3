@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad rolaccionfuncionalidad.
+ *
+ * @file rolaccionfuncionalidad_tests.js
+ */
+
+/**
+ * Definición de los tests de rolaccionfuncionalidad. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var rolaccionfuncionalidad_def_tests = Array(
 
     //SEARCH
@@ -14,6 +26,12 @@ var rolaccionfuncionalidad_def_tests = Array(
     Array("rolaccionfuncionalidad", "id_rol", "select", 9, "Cumple todas las validaciones", 'valid', "SEARCH", true, "El id del rol es correcto.")
 );
 
+/**
+ * Pruebas de rolaccionfuncionalidad. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var rolaccionfuncionalidad_pruebas = Array(
 
     //SEARCH

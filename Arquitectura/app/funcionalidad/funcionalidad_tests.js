@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad funcionalidad.
+ *
+ * @file funcionalidad_tests.js
+ */
+
+/**
+ * Definición de los tests de funcionalidad. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var funcionalidad_def_tests = Array(
 
     //ADD
@@ -48,6 +60,12 @@ var funcionalidad_def_tests = Array(
     Array("funcionalidad", "descrip_funcionalidad", "textarea", 33, "Cumple todas las validaciones", 'valid', "SEARCH", true, "La descripción de la funcionalidad es correcta.")
 );
 
+/**
+ * Pruebas de funcionalidad. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var funcionalidad_pruebas = Array(
 
     //ADD

@@ -1,5 +1,25 @@
+/**
+ * Clase de la entidad usuario.
+ *
+ * @file usuario_Class.js
+ */
+
+/**
+ * Entidad usuario: interfaz de gestión (tabla, formularios ADD, EDIT, DELETE, SHOWCURRENT, SEARCH),
+ * validaciones de campo y de submit por acción y formato especial de atributos en la tabla.
+ *
+ * @class
+ * @extends AbstractEntidad
+ */
 class usuario extends AbstractEntidad{
 
+	/**
+	 * Crea la entidad usuario: nombre, columnas a mostrar, atributos con formato especial
+	 * y clases de apoyo (dom, validaciones y acceso al back).
+	 * Fuera del modo test muestra la gestión de la entidad, carga el formulario y hace un SEARCH inicial.
+	 *
+	 * @param {string|null} [esTest=null] 'test' para crearla en modo pruebas sin tocar la interfaz.
+	 */
 	constructor(esTest=null){
 
 		super();
@@ -29,6 +49,12 @@ class usuario extends AbstractEntidad{
 	}
 
 	
+	/**
+	 * Devuelve el HTML del formulario form_iu de usuario:
+	 * por cada atributo, un label, el campo y un span/a para el mensaje de error.
+	 *
+	 * @returns {string} HTML del formulario.
+	 */
 	manual_form_creation(){
 		var form_content = `
 			<form id='form_iu' action="" method="POST" enctype="multipart/form-data" onsubmit="" class='formulario'>
@@ -61,6 +87,12 @@ class usuario extends AbstractEntidad{
 	
 
 	
+	/**
+	 * Validación personalizada: comprueba que la letra del DNI corresponde con su número (módulo 23).
+	 *
+	 * @param {string} id Id del campo DNI.
+	 * @returns {boolean} true si la letra es correcta.
+	 */
 	personalize_dni(id){
 		var dni = this.dom.valor_campo(id);
 		var letras = "TRWAGMYFPDXBNJZSQVHLCKE";
@@ -70,6 +102,13 @@ class usuario extends AbstractEntidad{
 
 	
 
+	/**
+	 * Validación del campo dni para la acción ADD.
+	 * Comprueba, en este orden: tamaño mínimo 9, tamaño máximo 9, formato `^[0-9]{8}[A-Z]$` y validación personalizada (personalize_dni).
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	ADD_dni_validation(){
 		if (!(this.validations.min_size('dni',9))){
 			this.dom.mostrar_error_campo('dni','dni_min_size_ko');
@@ -91,6 +130,13 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación del campo usuario para la acción ADD.
+	 * Comprueba, en este orden: tamaño mínimo 5, tamaño máximo 45 y formato `^[A-Za-z]+$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	ADD_usuario_validation(){
 		if (!(this.validations.min_size('usuario',5))){
 			this.dom.mostrar_error_campo('usuario','usuario_min_size_ko');
@@ -108,6 +154,13 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación del campo contrasena para la acción ADD.
+	 * Comprueba, en este orden: tamaño mínimo 8, tamaño máximo 45 y formato `^[A-Za-z]+$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	ADD_contrasena_validation(){
 		if (!(this.validations.min_size('contrasena',8))){
 			this.dom.mostrar_error_campo('contrasena','contrasena_min_size_ko');
@@ -125,6 +178,13 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación del campo id_rol para la acción ADD.
+	 * Comprueba, en este orden: tamaño mínimo 1, tamaño máximo 11 y formato `^[0-9]+$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	ADD_id_rol_validation(){
 		if (!(this.validations.min_size('id_rol',1))){
 			this.dom.mostrar_error_campo('id_rol','id_rol_min_size_ko');
@@ -142,6 +202,12 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación de submit para la acción ADD de usuario.
+	 * Ejecuta la validación de cada campo (dni, usuario, contrasena, id_rol) y resume el resultado.
+	 *
+	 * @returns {(boolean|Object)} true si todos los campos son correctos; si no, objeto campo → resultado (true o código de error).
+	 */
 	ADD_submit_usuario(){
 		var set_result = {};
 		set_result.dni = this.ADD_dni_validation();
@@ -153,22 +219,52 @@ class usuario extends AbstractEntidad{
 
 	
 
+	/**
+	 * Validación del campo dni para la acción EDIT.
+	 * Aplica las mismas comprobaciones que en ADD (ADD_dni_validation).
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	EDIT_dni_validation(){
 		return this.ADD_dni_validation();
 	}
 
+	/**
+	 * Validación del campo usuario para la acción EDIT.
+	 * Aplica las mismas comprobaciones que en ADD (ADD_usuario_validation).
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	EDIT_usuario_validation(){
 		return this.ADD_usuario_validation();
 	}
 
+	/**
+	 * Validación del campo contrasena para la acción EDIT.
+	 * Aplica las mismas comprobaciones que en ADD (ADD_contrasena_validation).
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	EDIT_contrasena_validation(){
 		return this.ADD_contrasena_validation();
 	}
 
+	/**
+	 * Validación del campo id_rol para la acción EDIT.
+	 * Aplica las mismas comprobaciones que en ADD (ADD_id_rol_validation).
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	EDIT_id_rol_validation(){
 		return this.ADD_id_rol_validation();
 	}
 
+	/**
+	 * Validación de submit para la acción EDIT de usuario.
+	 * Ejecuta la validación de cada campo (dni, usuario, contrasena, id_rol) y resume el resultado.
+	 *
+	 * @returns {(boolean|Object)} true si todos los campos son correctos; si no, objeto campo → resultado (true o código de error).
+	 */
 	EDIT_submit_usuario(){
 		var set_result = {};
 		set_result.dni = this.EDIT_dni_validation();
@@ -180,6 +276,13 @@ class usuario extends AbstractEntidad{
 
 	
 
+	/**
+	 * Validación del campo dni para la acción SEARCH.
+	 * Comprueba, en este orden: tamaño máximo 9 y formato `^[0-9A-Z]*$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	SEARCH_dni_validation(){
 		if (!(this.validations.max_size('dni',9))){
 			this.dom.mostrar_error_campo('dni','dni_max_size_ko');
@@ -193,6 +296,13 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación del campo usuario para la acción SEARCH.
+	 * Comprueba, en este orden: tamaño máximo 45 y formato `^[A-Za-z]*$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	SEARCH_usuario_validation(){
 		if (!(this.validations.max_size('usuario',45))){
 			this.dom.mostrar_error_campo('usuario','usuario_max_size_ko');
@@ -207,10 +317,23 @@ class usuario extends AbstractEntidad{
 	}
 
 	
+	/**
+	 * Validación del campo contrasena para la acción SEARCH.
+	 * Este campo no se valida en SEARCH, así que siempre se considera correcto.
+	 *
+	 * @returns {boolean} Siempre true.
+	 */
 	SEARCH_contrasena_validation(){
 		return true;
 	}
 
+	/**
+	 * Validación del campo id_rol para la acción SEARCH.
+	 * Comprueba, en este orden: tamaño máximo 11 y formato `^[0-9]*$`.
+	 * Marca el campo con error (y su código) o con éxito en el formulario.
+	 *
+	 * @returns {(boolean|string)} true si el valor es correcto o el código de error de la primera comprobación que falla.
+	 */
 	SEARCH_id_rol_validation(){
 		if (!(this.validations.max_size('id_rol',11))){
 			this.dom.mostrar_error_campo('id_rol','id_rol_max_size_ko');
@@ -224,6 +347,12 @@ class usuario extends AbstractEntidad{
 		return true;
 	}
 
+	/**
+	 * Validación de submit para la acción SEARCH de usuario.
+	 * Ejecuta la validación de cada campo (dni, usuario, id_rol) y resume el resultado.
+	 *
+	 * @returns {(boolean|Object)} true si todos los campos son correctos; si no, objeto campo → resultado (true o código de error).
+	 */
 	SEARCH_submit_usuario(){
 		var set_result = {};
 		set_result.dni = this.SEARCH_dni_validation();
@@ -233,6 +362,12 @@ class usuario extends AbstractEntidad{
 	}
 
 	
+	/**
+	 * Resume el resultado de las validaciones de campo de un submit.
+	 *
+	 * @param {Object} set_result Objeto campo → resultado de su validación (true o código de error).
+	 * @returns {(boolean|Object)} true si todos los resultados son true; si no, el propio set_result.
+	 */
 	resultado_submit(set_result){
 		for (var campo in set_result){
 			if (set_result[campo] !== true){
@@ -245,6 +380,12 @@ class usuario extends AbstractEntidad{
 	
 
 	
+	/**
+	 * Pide al back todos los roles y rellena con ellos el select id_rol.
+	 *
+	 * @param {(string|number)} [valorseleccionado=''] Id del rol que debe quedar seleccionado.
+	 * @returns {void}
+	 */
 	cargar_roles(valorseleccionado=''){
 		this.access_functions.peticionBackGeneral('', 'rol', 'SEARCH')
 		.then((respuesta) => {
@@ -255,6 +396,13 @@ class usuario extends AbstractEntidad{
 	}
 
 	
+	/**
+	 * Deja en el select id_rol solo el rol indicado (para DELETE y SHOWCURRENT)
+	 * y completa su nombre consultando al back.
+	 *
+	 * @param {(string|number)} valor Id del rol.
+	 * @returns {void}
+	 */
 	mostrar_rol_fijo(valor){
 		this.dom.rellenarselect('id_rol', [{id_rol: valor, rol_name: ''}], 'id_rol', 'rol_name', valor, false);
 		this.access_functions.peticionBackGeneral('', 'rol', 'SEARCH')
@@ -270,6 +418,12 @@ class usuario extends AbstractEntidad{
 
 	
 
+	/**
+	 * Crea y muestra el formulario de alta (ADD) de usuario con sus validaciones de campo y de submit.
+	 * Carga los roles del back en el select id_rol.
+	 *
+	 * @returns {void}
+	 */
 	createForm_ADD(){
 		this.dom.assign_property_value('class_contenido_titulo_form','class','text_contenido_titulo_form_usuario_ADD');
 		this.dom.colocar_contenido('contenedor_IU_form', this.manual_form_creation());
@@ -286,6 +440,13 @@ class usuario extends AbstractEntidad{
 		setLang();
 	}
 
+	/**
+	 * Crea y muestra el formulario de edición (EDIT) de usuario relleno con los datos de la tupla.
+	 * Carga los roles con el de la tupla seleccionado y deja dni en solo lectura.
+	 *
+	 * @param {Object} fila Datos de la tupla seleccionada en la tabla (atributo → valor).
+	 * @returns {void}
+	 */
 	createForm_EDIT(fila){
 		fila = this.normalizar_fila(fila);
 		this.dom.assign_property_value('class_contenido_titulo_form','class','text_contenido_titulo_form_usuario_EDIT');
@@ -310,6 +471,13 @@ class usuario extends AbstractEntidad{
 		setLang();
 	}
 
+	/**
+	 * Crea y muestra el formulario de borrado (DELETE) de usuario con los datos de la tupla en solo lectura.
+	 * Oculta la contraseña y muestra solo el rol de la tupla.
+	 *
+	 * @param {Object} fila Datos de la tupla seleccionada en la tabla (atributo → valor).
+	 * @returns {void}
+	 */
 	createForm_DELETE(fila){
 		fila = this.normalizar_fila(fila);
 		this.dom.assign_property_value('class_contenido_titulo_form','class','text_contenido_titulo_form_usuario_DELETE');
@@ -329,6 +497,13 @@ class usuario extends AbstractEntidad{
 		setLang();
 	}
 
+	/**
+	 * Muestra en solo lectura el detalle (SHOWCURRENT) de una tupla de usuario, sin botón de acción.
+	 * Oculta la contraseña y muestra solo el rol de la tupla.
+	 *
+	 * @param {Object} fila Datos de la tupla seleccionada en la tabla (atributo → valor).
+	 * @returns {void}
+	 */
 	createForm_SHOWCURRENT(fila){
 		fila = this.normalizar_fila(fila);
 		this.dom.assign_property_value('class_contenido_titulo_form','class','text_contenido_titulo_form_usuario_SHOWCURRENT');
@@ -345,6 +520,12 @@ class usuario extends AbstractEntidad{
 		setLang();
 	}
 
+	/**
+	 * Crea y muestra el formulario de búsqueda (SEARCH) de usuario con sus validaciones de campo y de submit.
+	 * Oculta la contraseña y carga los roles en el select id_rol.
+	 *
+	 * @returns {void}
+	 */
 	createForm_SEARCH(){
 		this.dom.assign_property_value('class_contenido_titulo_form','class','text_contenido_titulo_form_usuario_SEARCH');
 		this.dom.colocar_contenido('contenedor_IU_form', this.manual_form_creation());
@@ -369,6 +550,14 @@ class usuario extends AbstractEntidad{
 	
 
 	
+	/**
+	 * Devuelve el valor de un atributo tal como se debe mostrar en la tabla.
+	 * id_rol se muestra como 'id - nombre del rol'.
+	 *
+	 * @param {string} atributo Nombre del atributo.
+	 * @param {*} valorentrada Valor recibido del back.
+	 * @returns {string} Valor a mostrar.
+	 */
 	mostrarcambioatributo(atributo, valorentrada){
 		switch(atributo){
 			case 'id_rol':
@@ -379,12 +568,27 @@ class usuario extends AbstractEntidad{
 	}
 
 	
+	/**
+	 * Devuelve una copia de la fila con las claves foráneas reducidas a su id,
+	 * porque el back puede devolverlas como objeto o array (id_rol).
+	 *
+	 * @param {Object} fila Datos de la tupla seleccionada en la tabla (atributo → valor).
+	 * @returns {Object} Copia de la fila con las claves normalizadas.
+	 */
 	normalizar_fila(fila){
 		var nueva = Object.assign({}, fila);
 		nueva.id_rol = this.dom.valor_clave('id_rol', fila.id_rol);
 		return nueva;
 	}
 
+	/**
+	 * Transforma un atributo de mostrarespecial antes de pintarlo en la tabla.
+	 * Lo llama AbstractEntidad.crearTablaDatos y delega en mostrarcambioatributo.
+	 *
+	 * @param {string} atributo Nombre del atributo.
+	 * @param {*} valorentrada Valor recibido del back.
+	 * @returns {string} Valor a mostrar en la tabla.
+	 */
 	cambiarmostrarespecial(atributo, valorentrada){
 		return this.mostrarcambioatributo(atributo, valorentrada);
 	}

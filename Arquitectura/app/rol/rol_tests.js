@@ -1,3 +1,15 @@
+/**
+ * Definición de tests y pruebas de validación de la entidad rol.
+ *
+ * @file rol_tests.js
+ */
+
+/**
+ * Definición de los tests de rol. Cada elemento es
+ * [entidad, campo, tag, nº test, descripción, tipo de comprobación, acción, resultado esperado, mensaje].
+ *
+ * @type {Array<Array<(string|number|boolean)>>}
+ */
 var rol_def_tests = Array(
 
     //ADD
@@ -48,6 +60,12 @@ var rol_def_tests = Array(
     Array("rol", "rol_description", "textarea", 33, "Cumple todas las validaciones", 'valid', "SEARCH", true, "La descripción del rol es correcta.")
 );
 
+/**
+ * Pruebas de rol. Cada elemento es
+ * [entidad, campo, nº test, nº prueba, acción, valores de prueba, resultado esperado].
+ *
+ * @type {Array<Array<(string|number|Object|boolean)>>}
+ */
 var rol_pruebas = Array(
 
     //ADD
