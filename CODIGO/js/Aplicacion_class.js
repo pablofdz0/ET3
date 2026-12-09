@@ -5,7 +5,8 @@
  */
 
 /**
- * Arranque de la aplicación: datos del equipo, menú dinámico con las entidades de app/,
+ * Arranque de la aplicación: datos del equipo, menú dinámico con las entidades de app/
+ * (sueltas o en un subdirectorio por entidad),
  * selección de entidad (a través de Gestor) e idioma.
  *
  * @class
@@ -117,49 +118,103 @@ class Aplicacion {
 
 	/**
 	 * Obtiene los ficheros del directorio app/ leyendo el listado que genera el servidor web
-	 * (Apache con Options Indexes). Los ficheros .js cuyo nombre contiene "estructura" son
-	 * estructuras de entidad; el nombre de la entidad es el nombre del fichero sin
-	 * "estructura" ni la extensión (estructura_persona.js → persona).
+	 * (Apache con Options Indexes, Live Server...). Busca en app/ y en cada subdirectorio de app/
+	 * (un directorio por entidad, p.e. app/persona/). Los ficheros .js cuyo nombre contiene
+	 * "estructura" son estructuras de entidad. El nombre de la entidad es el del directorio que
+	 * contiene la estructura (app/persona/estructura_persona.js → persona) o, si la estructura
+	 * está suelta en app/, el nombre del fichero sin "estructura" ni la extensión.
 	 *
 	 * @returns {Promise<{estructuras: Object<string, string>, ficheros: string[], listado: boolean}>}
-	 * Entidad → fichero de estructura, todos los ficheros y si el listado se ha podido leer.
+	 * Entidad → ruta de su estructura relativa a app/ (p.e. persona/estructura_persona.js),
+	 * rutas de todos los ficheros .js y si el listado se ha podido leer.
 	 */
 	async listarFicherosApp() {
 		const resultado = { estructuras: {}, ficheros: [], listado: false };
+		const base = new URL(Gestor.DIR_APP, document.baseURI);
+		const raiz = await this.leerListado(base);
+		if (raiz === null) {
+			return resultado;
+		}
+		resultado.listado = true;
+		resultado.ficheros.push(...raiz.ficheros);
+		for (const directorio of raiz.directorios) {
+			const contenido = await this.leerListado(new URL(encodeURIComponent(directorio) + '/', base));
+			if (contenido !== null) {
+				resultado.ficheros.push(...contenido.ficheros.map((f) => directorio + '/' + f));
+			}
+		}
+		for (const ruta of resultado.ficheros) {
+			const nombre = ruta.substring(ruta.lastIndexOf('/') + 1);
+			if (!/estructura/i.test(nombre)) {
+				continue;
+			}
+			// en un subdirectorio, la entidad es el nombre del directorio (app/persona/... → persona)
+			const entidad = ruta.includes('/') ? ruta.substring(0, ruta.indexOf('/')) : Aplicacion.nombreEntidadDesdeFichero(nombre);
+			if (!(entidad in resultado.estructuras)) {
+				resultado.estructuras[entidad] = ruta;
+			}
+		}
+		return resultado;
+	}
+
+	/**
+	 * Lee el listado html de un directorio del servidor y devuelve sus ficheros .js y sus
+	 * subdirectorios (solo los que cuelgan directamente de él; se ignoran los enlaces al
+	 * directorio padre, a otras rutas o de ordenación).
+	 *
+	 * @param {URL} url Dirección del directorio (terminada en /).
+	 * @returns {Promise<({ficheros: string[], directorios: string[]}|null)>} Nombres de ficheros y
+	 * subdirectorios, o null si no se puede leer el listado.
+	 */
+	async leerListado(url) {
 		let html;
 		try {
-			const respuesta = await fetch(Gestor.DIR_APP);
+			const respuesta = await fetch(url);
 			if (!respuesta.ok) {
-				return resultado;
+				return null;
 			}
 			html = await respuesta.text();
 		}
 		catch (e) {
-			return resultado;
+			return null;
 		}
-		const documento = new DOMParser().parseFromString(html, 'text/html');
-		const ficheros = new Set();
-		documento.querySelectorAll('a[href]').forEach((enlace) => {
-			const href = enlace.getAttribute('href').split(/[?#]/)[0];
-			let nombre = href.substring(href.lastIndexOf('/') + 1);
+		const decodificar = (texto) => {
 			try {
-				nombre = decodeURIComponent(nombre);
+				return decodeURIComponent(texto);
 			}
 			catch (e) {
-				// se deja el nombre tal cual
+				return texto;
 			}
-			if (/^[^\/\\]+\.js$/i.test(nombre)) {
+		};
+		const ruta = decodificar(url.pathname);
+		const ficheros = new Set();
+		const directorios = new Set();
+		const documento = new DOMParser().parseFromString(html, 'text/html');
+		documento.querySelectorAll('a[href]').forEach((enlace) => {
+			const href = enlace.getAttribute('href');
+			let destino;
+			try {
+				destino = new URL(href, url);
+			}
+			catch (e) {
+				return;
+			}
+			const rutaDestino = decodificar(destino.pathname);
+			if (destino.origin !== url.origin || !rutaDestino.startsWith(ruta)) {
+				return;
+			}
+			const nombre = rutaDestino.substring(ruta.length).replace(/\/$/, '');
+			if (nombre === '' || nombre.includes('/')) {
+				return;
+			}
+			if (/\.js$/i.test(nombre)) {
 				ficheros.add(nombre);
 			}
-		});
-		resultado.ficheros = [...ficheros];
-		resultado.listado = true;
-		for (const fichero of resultado.ficheros) {
-			if (/estructura/i.test(fichero)) {
-				resultado.estructuras[Aplicacion.nombreEntidadDesdeFichero(fichero)] = fichero;
+			else if (href.split(/[?#]/)[0].endsWith('/') || !nombre.includes('.')) {
+				directorios.add(nombre);
 			}
-		}
-		return resultado;
+		});
+		return { ficheros: [...ficheros], directorios: [...directorios] };
 	}
 
 	/**
@@ -175,7 +230,7 @@ class Aplicacion {
 	}
 
 	/**
-	 * Crea el menú con una opción por cada estructura encontrada en app/.
+	 * Crea el menú con una opción por cada estructura encontrada en app/ o en sus subdirectorios.
 	 * Si no se puede leer el directorio, muestra un aviso en el menú.
 	 *
 	 * @returns {Promise<void>}

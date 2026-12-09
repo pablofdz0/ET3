@@ -6,7 +6,7 @@
 
 /**
  * Estructura de persona: atributos, campo html, información de bd y validaciones por acción.
- * Las validaciones personalizadas están en app/persona_class.js (specialized_test_ATRIBUTO).
+ * Las validaciones personalizadas están en app/persona/persona_class.js (specialized_test_ATRIBUTO).
  *
  * @type {Object}
  */

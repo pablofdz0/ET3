@@ -5,7 +5,7 @@
  */
 
 /**
- * Entidad general: la que crea el Gestor cuando una entidad no tiene clase propia en app/.
+ * Entidad general: la que crea el Gestor cuando una entidad no tiene clase propia (ENTIDAD_class.js en app/).
  * Toda su gestión sale de la estructura, a través de AbstractEntidad.
  *
  * @class

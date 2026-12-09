@@ -10,7 +10,7 @@
  * validaciones de campo y de submit, y peticiones al back.
  *
  * Es abstracta: no se instancia directamente. Se usa a través de EntidadGeneral o de
- * la clase propia de una entidad (en app/), que puede añadir:
+ * la clase propia de una entidad (app/ENTIDAD/ENTIDAD_class.js), que puede añadir:
  * - specialized_test_ATRIBUTO(valor, accion, ficheros): validaciones personalizadas
  *   (regla personalized de la estructura);
  * - ajustarFormulario(accion, tupla): cambios en el formulario después de crearlo;
@@ -101,6 +101,31 @@ class AbstractEntidad {
 		 * @type {(string|null)}
 		 */
 		this.accionActual = null;
+		/**
+		 * Acciones que aparecen como icono en cada fila de la tabla. Una clase de entidad puede
+		 * cambiarlas en su constructor (por ejemplo, una relación sin EDIT).
+		 *
+		 * @type {string[]}
+		 */
+		this.accionesTabla = Dom.ACCIONES_FILA.slice();
+		/**
+		 * Botones de la cabecera de la gestión (ADD y SEARCH). Una clase de entidad puede quitarlos.
+		 *
+		 * @type {string[]}
+		 */
+		this.accionesCabecera = ['ADD', 'SEARCH'];
+		/**
+		 * Indica si se muestra el selector de columnas de la tabla.
+		 *
+		 * @type {boolean}
+		 */
+		this.selectorColumnas = true;
+		/**
+		 * Tuplas de otras entidades ya cargadas del back (entidad → tuplas), ver cargarTuplas.
+		 *
+		 * @type {Object<string, Array<Object>>}
+		 */
+		this.tuplasRelacionadas = {};
 	}
 
 	// ------------------------------------------------------------------ inicio
@@ -114,6 +139,23 @@ class AbstractEntidad {
 		const titulo = document.getElementById('text_title_page');
 		titulo.dataset.texto = 'entidad_' + this.nombreentidad;
 		this.dom.ocultar('Div_IU_form');
+		this.dom.vaciar('seleccioncolumnas');
+		for (const accion of ['ADD', 'SEARCH']) {
+			if (this.accionesCabecera.includes(accion)) {
+				this.dom.mostrar('boton' + accion, 'inline');
+			}
+			else {
+				this.dom.ocultar('boton' + accion);
+			}
+		}
+		for (const id of ['label_seleccioncolumnas', 'seleccioncolumnas']) {
+			if (this.selectorColumnas) {
+				this.dom.mostrar(id, 'inline-block');
+			}
+			else {
+				this.dom.ocultar(id);
+			}
+		}
 		this.dom.mostrar('IU_manage_entity');
 		this.idioma.aplicar();
 		await this.SEARCH(false);
@@ -281,7 +323,8 @@ class AbstractEntidad {
 	/**
 	 * Obtiene el valor de un atributo en una tupla del back. Si el back devuelve un objeto
 	 * (por ejemplo, una clave foránea con sus datos), se usa la propiedad con el nombre del
-	 * atributo o, si no existe, su primer valor.
+	 * atributo o, si no existe, su primer valor. En los campos de varios valores devuelve el
+	 * array completo.
 	 *
 	 * @param {Object} tupla Tupla del back.
 	 * @param {string} atributo Nombre del atributo.
@@ -289,7 +332,27 @@ class AbstractEntidad {
 	 */
 	valorTupla(tupla, atributo) {
 		const valor = tupla[atributo];
-		if (valor !== null && typeof valor === 'object' && !Array.isArray(valor)) {
+		// en un campo de varios valores el back devuelve un array: se conserva entero
+		if (Array.isArray(valor) && this.dom.esMultivalor(this.def(atributo))) {
+			return valor.map((v) => this.valorClave(atributo, v));
+		}
+		return this.valorClave(atributo, valor);
+	}
+
+	/**
+	 * Obtiene el valor simple de un atributo que el back puede devolver como valor, como objeto
+	 * (clave foránea con sus datos) o como array de objetos. Del objeto se toma la propiedad con
+	 * el nombre del atributo o, si no existe, su primer valor.
+	 *
+	 * @param {string} atributo Nombre del atributo.
+	 * @param {*} valor Valor recibido del back.
+	 * @returns {*} Valor simple.
+	 */
+	valorClave(atributo, valor) {
+		if (Array.isArray(valor)) {
+			valor = valor[0];
+		}
+		if (valor !== null && valor !== undefined && typeof valor === 'object') {
 			return (atributo in valor) ? valor[atributo] : Object.values(valor)[0];
 		}
 		return valor;
@@ -404,8 +467,10 @@ class AbstractEntidad {
 
 	/**
 	 * Construye los datos a enviar al back con los campos del formulario abierto.
-	 * Los campos de varios valores se envían unidos por comas. En los campos de fichero se
-	 * envían los ficheros elegidos (o un fichero vacío si no hay, como hace un formulario html).
+	 * Los campos que admiten varios valores (html.multiple en select, radio, checkbox o file)
+	 * se envían como array: una entrada ATRIBUTO[] por cada valor marcado o fichero elegido.
+	 * Si no hay ninguno se envía ATRIBUTO vacío (en un fichero, un fichero vacío, como hace un
+	 * formulario html).
 	 *
 	 * @returns {FormData} Datos del formulario.
 	 */
@@ -413,13 +478,23 @@ class AbstractEntidad {
 		const datos = new FormData();
 		for (const atributo of this.atributosForm) {
 			const def = this.def(atributo);
+			const multiple = Boolean((def.html || {}).multiple);
 			if (this.dom.esFichero(def)) {
 				const ficheros = this.dom.getFicheros(atributo, def);
 				if (ficheros.length === 0) {
 					datos.append(atributo, new File([], ''));
 				}
 				for (const fichero of ficheros) {
-					datos.append(ficheros.length > 1 ? atributo + '[]' : atributo, fichero);
+					datos.append(multiple ? atributo + '[]' : atributo, fichero);
+				}
+			}
+			else if (this.dom.esMultivalor(def)) {
+				const valores = this.dom.getValores(atributo, def);
+				if (valores.length === 0) {
+					datos.append(atributo, '');
+				}
+				for (const valor of valores) {
+					datos.append(atributo + '[]', valor);
 				}
 			}
 			else {
@@ -504,13 +579,13 @@ class AbstractEntidad {
 		this.dom.ocultar('Div_IU_form');
 
 		if (respuesta && respuesta.code === 'RECORDSET_DATOS' && Array.isArray(respuesta.resource)) {
-			this.createTable(respuesta.resource);
+			await this.createTable(respuesta.resource);
 		}
 		else if (respuesta && respuesta.code === 'RECORDSET_VACIO') {
-			this.dom.mostrarMensajeTabla('IU_manage_table', 'RECORDSET_VACIO');
+			await this.createTable([]);
 		}
 		else {
-			this.dom.mostrarMensajeTabla('IU_manage_table', 'RECORDSET_VACIO');
+			this.dom.mostrarMensajeTabla('IU_manage_table', 'text_tabla_vacia');
 			this.dom.abrirModalError(respuesta ? respuesta.code : 'ERROR_CONEXION_BACK');
 		}
 		this.idioma.aplicar();
@@ -522,12 +597,21 @@ class AbstractEntidad {
 	/**
 	 * Crea la tabla de datos con las tuplas recibidas. Las columnas son los atributos de la
 	 * estructura que vienen en los datos. Por defecto se ocultan las contraseñas y los ficheros;
-	 * el resto se puede elegir en el select de columnas.
+	 * el resto se puede elegir en el select de columnas. Cada fila lleva los iconos de
+	 * this.accionesTabla. Sin datos muestra el mensaje de búsqueda vacía.
 	 *
-	 * @param {Array<Object>} datos Tuplas a mostrar.
-	 * @returns {HTMLTableElement} Tabla creada.
+	 * Una clase de entidad puede sobrescribirlo para mostrar los datos de otra forma
+	 * (por ejemplo, una matriz de checkboxes para una relación).
+	 *
+	 * @param {Array<Object>} datos Tuplas a mostrar (vacío si la búsqueda no da resultados).
+	 * @returns {(HTMLTableElement|null|Promise)} Tabla creada, o null si no hay datos.
 	 */
 	createTable(datos) {
+		if (datos.length === 0) {
+			this.dom.mostrarMensajeTabla('IU_manage_table', 'text_tabla_vacia');
+			this.idioma.aplicar();
+			return null;
+		}
 		const claves = datos.length > 0 ? Object.keys(datos[0]) : [];
 		this.columnas = this.atributos.filter((a) => claves.includes(a));
 		if (this.columnas.length === 0) {
@@ -545,7 +629,8 @@ class AbstractEntidad {
 			this.columnas,
 			datos,
 			(atributo, valor) => this.mostrarValorTabla(atributo, valor),
-			(accion, tupla) => this.CreateForm(accion, tupla)
+			(accion, tupla) => this.CreateForm(accion, tupla),
+			this.accionesTabla
 		);
 		this.dom.crearSelectorColumnas('seleccioncolumnas', this.columnas, this.columnasVisibles, (visibles) => {
 			this.columnasVisibles = visibles;
@@ -576,5 +661,109 @@ class AbstractEntidad {
 			return Object.values(valor).join(' - ');
 		}
 		return String(valor);
+	}
+
+	// ------------------------------------------------------------------ utilidades para las clases de entidad
+
+	/**
+	 * Pide al back todas las tuplas de otra entidad (SEARCH vacío) y las guarda para no repetir
+	 * la petición. Sirve para rellenar selects de claves foráneas o construir vistas de relación.
+	 *
+	 * @param {string} entidad Nombre de la entidad en el back.
+	 * @param {boolean} [recargar=false] true para pedirlas otra vez aunque ya estén cargadas.
+	 * @returns {Promise<Array<Object>>} Tuplas de la entidad (vacío si no hay o hay error).
+	 */
+	async cargarTuplas(entidad, recargar = false) {
+		if (!recargar && this.tuplasRelacionadas[entidad]) {
+			return this.tuplasRelacionadas[entidad];
+		}
+		const respuesta = await this.access_functions.peticionBack(entidad, 'SEARCH');
+		const tuplas = (respuesta && respuesta.code === 'RECORDSET_DATOS' && Array.isArray(respuesta.resource))
+			? respuesta.resource : [];
+		this.tuplasRelacionadas[entidad] = tuplas;
+		return tuplas;
+	}
+
+	/**
+	 * Devuelve el texto 'id - texto' de una clave foránea buscándola en las tuplas de la entidad
+	 * relacionada. Si no la encuentra pero el back ha mandado la clave como objeto con el texto,
+	 * lo usa; si no, devuelve solo el id.
+	 *
+	 * @param {string} atributo Nombre de la clave (igual que el atributo id de la entidad relacionada).
+	 * @param {*} valor Valor recibido del back.
+	 * @param {Array<Object>} tuplas Tuplas de la entidad relacionada (ver cargarTuplas).
+	 * @param {(string|string[])} campotexto Atributo o atributos de texto de la entidad relacionada.
+	 * @returns {string} Texto a mostrar.
+	 */
+	textoRelacionado(atributo, valor, tuplas, campotexto) {
+		const id = this.valorClave(atributo, valor);
+		if (id === null || id === undefined || id === '') {
+			return '';
+		}
+		let tupla = tuplas.find((t) => String(t[atributo]) === String(id));
+		if (!tupla) {
+			const original = Array.isArray(valor) ? valor[0] : valor;
+			tupla = (original && typeof original === 'object') ? Object.assign({ [atributo]: id }, original) : { [atributo]: id };
+		}
+		return this.dom.textoTupla(tupla, atributo, campotexto);
+	}
+
+	/**
+	 * Cambia el campo de un atributo del formulario abierto por un select con las tuplas de otra
+	 * entidad (clave foránea). Se usa en ajustarFormulario. Mantiene el id y el name, el valor que
+	 * tuviera, el bloqueo (solo lectura) y la validación de la acción. Si el valor no está entre
+	 * las tuplas se añade como opción para no perderlo.
+	 *
+	 * @param {string} atributo Nombre del atributo (igual que el atributo id de la entidad relacionada).
+	 * @param {Array<Object>} tuplas Tuplas de la entidad relacionada (ver cargarTuplas).
+	 * @param {(string|string[])} campotexto Atributo o atributos que se muestran junto al id.
+	 * @param {string} accion Acción del formulario.
+	 * @returns {(HTMLSelectElement|null)} Select creado o null si el campo no está en el formulario.
+	 */
+	campoComoSelect(atributo, tuplas, campotexto, accion) {
+		const campo = document.getElementById(atributo);
+		if (!campo) {
+			return null;
+		}
+		const valor = campo.value;
+		const bloqueado = campo.readOnly || campo.disabled;
+		const select = this.dom.crearSelectTuplas(atributo, tuplas, atributo, campotexto, !bloqueado);
+		if (valor !== '' && !tuplas.some((t) => String(t[atributo]) === String(valor))) {
+			const opcion = this.dom.crearElemento('option', { value: valor });
+			opcion.textContent = valor;
+			select.append(opcion);
+		}
+		select.value = valor;
+		if (bloqueado) {
+			select.disabled = true;
+			select.classList.add('campo_bloqueado');
+		}
+		campo.replaceWith(select);
+
+		if (['ADD', 'EDIT', 'SEARCH'].includes(accion) && this.reglas(atributo, accion)) {
+			this.dom.colocarValidacion(atributo, this.def(atributo), () => this.validar_campo(atributo, accion));
+		}
+		return select;
+	}
+
+	/**
+	 * Envía una acción al back con unos valores dados, sin pasar por el formulario
+	 * (por ejemplo, al marcar una casilla de una matriz de relación). No recarga la tabla.
+	 *
+	 * @param {string} accion Acción (ADD, EDIT, DELETE, SEARCH).
+	 * @param {Object<string, *>} valores Atributo → valor a enviar (un array se envía como ATRIBUTO[]).
+	 * @returns {Promise<Object>} Respuesta del back.
+	 */
+	async peticionDatos(accion, valores) {
+		const datos = new FormData();
+		for (const atributo in valores) {
+			if (Array.isArray(valores[atributo])) {
+				valores[atributo].forEach((v) => datos.append(atributo + '[]', v));
+			}
+			else {
+				datos.append(atributo, valores[atributo]);
+			}
+		}
+		return this.access_functions.peticionBack(this.nombreentidad, accion, datos);
 	}
 }

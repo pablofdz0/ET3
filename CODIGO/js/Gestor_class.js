@@ -6,10 +6,11 @@
 
 /**
  * Se instancia al elegir una entidad en el menú. Carga dinámicamente (sin tenerlos en el
- * head del index.html) los ficheros de la entidad desde app/ y crea el objeto que la gestiona:
+ * head del index.html) los ficheros de la entidad desde app/ (normalmente desde su directorio,
+ * p.e. app/persona/) y crea el objeto que la gestiona:
  *
  * 1. Carga el fichero de estructura y obtiene la variable de estructura que define.
- * 2. Comprueba si existe la clase de la entidad (fichero ENTIDAD_class.js en app/ con una
+ * 2. Comprueba si existe la clase de la entidad (fichero ENTIDAD_class.js junto a su estructura, con una
  *    clase llamada como la entidad que extienda AbstractEntidad).
  * 3. Si existe, crea un objeto de esa clase; si no, de EntidadGeneral.
  * 4. Inicia la entidad (muestra su interfaz y carga sus datos).
@@ -23,7 +24,7 @@ class Gestor {
 	 *
 	 * @param {string} nombre Nombre de la entidad elegida en el menú.
 	 * @param {{estructuras: Object<string, string>, ficheros: string[], listado: boolean}} ficherosApp
-	 * Ficheros de app/: nombre de entidad → fichero de estructura, lista de todos los ficheros
+	 * Ficheros de app/: nombre de entidad → ruta de su estructura, rutas de todos los ficheros
 	 * y si la lista viene del listado real del directorio.
 	 * @param {Idioma} idioma Gestor de idiomas de la aplicación.
 	 */
@@ -63,7 +64,7 @@ class Gestor {
 	async iniciar() {
 		const fichero = this.ficherosApp.estructuras[this.nombre];
 		const estructura = await this.cargarEstructura(fichero);
-		const Clase = await this.obtenerClaseEntidad(estructura.entity);
+		const Clase = await this.obtenerClaseEntidad(estructura.entity, fichero);
 		this.entidad = Clase ? new Clase(estructura, this.idioma) : new EntidadGeneral(estructura, this.idioma);
 		await this.entidad.iniciar();
 		return this.entidad;
@@ -72,7 +73,7 @@ class Gestor {
 	/**
 	 * Carga el fichero de estructura y devuelve la estructura que define.
 	 *
-	 * @param {string} fichero Nombre del fichero de estructura en app/.
+	 * @param {string} fichero Ruta del fichero de estructura relativa a app/ (p.e. persona/estructura_persona.js).
 	 * @returns {Promise<Object>} Estructura de la entidad.
 	 * @throws {Error} Si el fichero no se carga o no define una estructura válida.
 	 */
@@ -94,7 +95,7 @@ class Gestor {
 	 * estructura_ENTIDAD; si no existe, lee el fichero y toma la primera variable que
 	 * declara con un objeto (const, let o var).
 	 *
-	 * @param {string} fichero Nombre del fichero de estructura en app/.
+	 * @param {string} fichero Ruta del fichero de estructura relativa a app/ (p.e. persona/estructura_persona.js).
 	 * @returns {Promise<string>} Nombre de la variable.
 	 */
 	async nombreVariableEstructura(fichero) {
@@ -110,23 +111,27 @@ class Gestor {
 
 	/**
 	 * Comprueba si existe la clase de una entidad y, si existe, la devuelve.
-	 * Busca en app/ el fichero ENTIDAD_class.js (sin distinguir mayúsculas), lo carga y
-	 * comprueba que define una clase llamada como la entidad que extiende AbstractEntidad.
+	 * Busca el fichero ENTIDAD_class.js (sin distinguir mayúsculas), primero en el directorio de
+	 * su estructura y si no en cualquier otro de app/; lo carga y comprueba que define una clase
+	 * llamada como la entidad que extiende AbstractEntidad.
 	 *
 	 * @param {string} entity Nombre de la entidad (estructura.entity).
+	 * @param {string} [ficheroEstructura=''] Ruta de la estructura relativa a app/.
 	 * @returns {Promise<(Function|null)>} Clase de la entidad o null si no existe.
 	 */
-	async obtenerClaseEntidad(entity) {
+	async obtenerClaseEntidad(entity, ficheroEstructura = '') {
 		const yaCargada = Gestor.leerGlobal(entity);
 		if (Gestor.esClaseEntidad(yaCargada)) {
 			return yaCargada;
 		}
+		const directorio = ficheroEstructura.substring(0, ficheroEstructura.lastIndexOf('/') + 1);
 		const buscado = (entity + '_class.js').toLowerCase();
-		const fichero = this.ficherosApp.ficheros.find((f) => f.toLowerCase() === buscado);
+		const candidatos = this.ficherosApp.ficheros.filter((f) => f.substring(f.lastIndexOf('/') + 1).toLowerCase() === buscado);
+		const fichero = candidatos.find((f) => f.toLowerCase() === (directorio + buscado).toLowerCase()) || candidatos[0];
 		if (!fichero && this.ficherosApp.listado) {
 			return null;
 		}
-		const cargado = await Gestor.cargarScript(Gestor.DIR_APP + (fichero || entity + '_class.js'));
+		const cargado = await Gestor.cargarScript(Gestor.DIR_APP + (fichero || directorio + entity + '_class.js'));
 		if (!cargado) {
 			return null;
 		}

@@ -119,9 +119,10 @@ class Dom {
 	 * @param {Array<Object>} datos Tuplas a mostrar.
 	 * @param {function(string, *): (string|Node)} formatear Función que devuelve cómo se muestra un valor.
 	 * @param {function(string, Object): void} alPulsarAccion Función a la que se llama con la acción y la tupla.
+	 * @param {string[]} [acciones=Dom.ACCIONES_FILA] Acciones que aparecen como icono en cada fila.
 	 * @returns {HTMLTableElement} Tabla creada.
 	 */
-	crearTabla(idcontenedor, columnas, datos, formatear, alPulsarAccion) {
+	crearTabla(idcontenedor, columnas, datos, formatear, alPulsarAccion, acciones = Dom.ACCIONES_FILA) {
 		const contenedor = document.getElementById(idcontenedor);
 		contenedor.innerHTML = '';
 		contenedor.className = '';
@@ -135,7 +136,7 @@ class Dom {
 		for (const columna of columnas) {
 			cabecera.append(this.crearElemento('th', { class: 'col_' + columna }, columna));
 		}
-		for (const accion of Dom.ACCIONES_FILA) {
+		for (const accion of acciones) {
 			cabecera.append(this.crearElemento('th', { class: 'col_accion' }, 'accion_' + accion));
 		}
 		thead.append(cabecera);
@@ -153,7 +154,7 @@ class Dom {
 				}
 				fila.append(celda);
 			}
-			for (const accion of Dom.ACCIONES_FILA) {
+			for (const accion of acciones) {
 				const celda = this.crearElemento('td', { class: 'col_accion' });
 				const icono = this.crearElemento('img', {
 					src: './iconos/' + accion + '.png',
@@ -223,6 +224,77 @@ class Dom {
 				el.style.display = display;
 			});
 		}
+	}
+
+	// ------------------------------------------------------------------ matriz de checkboxes
+
+	/**
+	 * Dibuja una matriz de checkboxes filas × columnas, pensada para gestionar una relación
+	 * entre dos entidades (por ejemplo funcionalidades × acciones). Cada casilla representa
+	 * un par (fila, columna): las que no son posibles se pintan como "-" y las existentes
+	 * salen marcadas. Al cambiar una casilla se llama a config.alCambiar.
+	 *
+	 * @param {string} idcontenedor Id del contenedor donde se pinta la matriz (se sustituye su contenido).
+	 * @param {Array<Object>} filas Tuplas que forman las filas.
+	 * @param {Array<Object>} columnas Tuplas que forman las columnas.
+	 * @param {Object} config Configuración de la matriz.
+	 * @param {string} config.campoFila Atributo id de las filas.
+	 * @param {(string|string[])} config.textoFila Atributo o atributos de texto de las filas.
+	 * @param {string} config.campoColumna Atributo id de las columnas.
+	 * @param {(string|string[])} config.textoColumna Atributo o atributos de texto de las columnas.
+	 * @param {string} [config.claveEsquina=''] Clave de traducción de la celda de la esquina.
+	 * @param {function(string, string): boolean} [config.esPosible] Indica si la casilla (idfila, idcolumna) se puede marcar. Por defecto, todas.
+	 * @param {function(string, string): boolean} config.estaMarcada Indica si la casilla (idfila, idcolumna) sale marcada.
+	 * @param {function(HTMLInputElement, string, string): void} config.alCambiar Función a la que se llama con la casilla, el id de la fila y el de la columna.
+	 * @returns {HTMLTableElement} Tabla de la matriz.
+	 */
+	crearMatrizCheckboxes(idcontenedor, filas, columnas, config) {
+		const contenedor = document.getElementById(idcontenedor);
+		contenedor.innerHTML = '';
+		contenedor.style.display = 'block';
+		const esPosible = config.esPosible || (() => true);
+		const texto = (tupla, campoid, campotexto) => this.textoTupla(tupla, campoid, campotexto);
+
+		const tabla = this.crearElemento('table', { id: 'tabla_matriz', class: 'tabla_datos tabla_matriz' });
+		const cabecera = this.crearElemento('tr');
+		cabecera.append(this.crearElemento('th', { class: 'esquina_matriz' }, config.claveEsquina || ''));
+		for (const columna of columnas) {
+			const th = this.crearElemento('th');
+			th.textContent = texto(columna, config.campoColumna, config.textoColumna);
+			cabecera.append(th);
+		}
+		tabla.append(cabecera);
+
+		for (const fila of filas) {
+			const tr = this.crearElemento('tr');
+			const th = this.crearElemento('th');
+			th.textContent = texto(fila, config.campoFila, config.textoFila);
+			tr.append(th);
+			for (const columna of columnas) {
+				const idfila = String(fila[config.campoFila]);
+				const idcolumna = String(columna[config.campoColumna]);
+				const td = this.crearElemento('td', { class: 'celda_matriz' });
+				if (esPosible(idfila, idcolumna)) {
+					const casilla = this.crearElemento('input', {
+						type: 'checkbox',
+						id: 'matriz_' + idfila + '_' + idcolumna,
+						'data-fila': idfila,
+						'data-columna': idcolumna,
+					});
+					casilla.checked = Boolean(config.estaMarcada(idfila, idcolumna));
+					casilla.addEventListener('change', () => config.alCambiar(casilla, idfila, idcolumna));
+					td.append(casilla);
+				}
+				else {
+					td.textContent = '-';
+					td.classList.add('celda_no_posible');
+				}
+				tr.append(td);
+			}
+			tabla.append(tr);
+		}
+		contenedor.append(tabla);
+		return tabla;
 	}
 
 	// ------------------------------------------------------------------ formulario
@@ -349,6 +421,42 @@ class Dom {
 			const option = this.crearElemento('option', { value: opcion });
 			option.textContent = opcion;
 			select.append(option);
+		}
+		return select;
+	}
+
+	/**
+	 * Devuelve el texto 'id - texto' de una tupla, para mostrar una clave junto a su nombre.
+	 *
+	 * @param {Object} tupla Tupla.
+	 * @param {string} campoid Atributo id.
+	 * @param {(string|string[])} campotexto Atributo o atributos de texto (se unen con espacios).
+	 * @returns {string} Texto de la tupla.
+	 */
+	textoTupla(tupla, campoid, campotexto) {
+		const partes = [].concat(campotexto || []).map((c) => tupla[c]).filter((v) => v !== undefined && v !== null && v !== '');
+		return String(tupla[campoid]) + (partes.length > 0 ? ' - ' + partes.join(' ') : '');
+	}
+
+	/**
+	 * Crea un select cuyas opciones son tuplas de una entidad (value = id, texto = 'id - texto').
+	 *
+	 * @param {string} id Id y name del select.
+	 * @param {Array<Object>} tuplas Tuplas con las que crear las opciones.
+	 * @param {string} campovalor Atributo que se usa como value.
+	 * @param {(string|string[])} campotexto Atributo o atributos que se muestran junto al id.
+	 * @param {boolean} [opcionvacia=true] Si es true añade una primera opción vacía.
+	 * @returns {HTMLSelectElement} Select creado.
+	 */
+	crearSelectTuplas(id, tuplas, campovalor, campotexto, opcionvacia = true) {
+		const select = this.crearElemento('select', { id: id, name: id });
+		if (opcionvacia) {
+			select.append(this.crearElemento('option', { value: '' }));
+		}
+		for (const tupla of tuplas) {
+			const opcion = this.crearElemento('option', { value: tupla[campovalor] });
+			opcion.textContent = this.textoTupla(tupla, campovalor, campotexto);
+			select.append(opcion);
 		}
 		return select;
 	}
@@ -511,6 +619,28 @@ class Dom {
 			return [...campo.selectedOptions].map((o) => o.value).join(',');
 		}
 		return campo.value;
+	}
+
+	/**
+	 * Devuelve los valores marcados en el campo de un atributo como array (select múltiple,
+	 * radio o checkbox). En un campo de un solo valor devuelve un array con ese valor, o vacío
+	 * si no tiene.
+	 *
+	 * @param {string} atributo Nombre del atributo.
+	 * @param {Object} def Definición del atributo.
+	 * @returns {string[]} Valores marcados.
+	 */
+	getValores(atributo, def) {
+		const tag = String((def.html || {}).tag || 'input').toLowerCase();
+		if (tag === 'radio' || tag === 'checkbox') {
+			return this.opcionesGrupo(atributo).filter((i) => i.checked).map((i) => i.value);
+		}
+		const campo = document.getElementById(atributo);
+		if (campo && tag === 'select' && campo.multiple) {
+			return [...campo.selectedOptions].map((o) => o.value);
+		}
+		const valor = this.getValor(atributo, def);
+		return valor === '' ? [] : [valor];
 	}
 
 	/**

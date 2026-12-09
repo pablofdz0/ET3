@@ -286,6 +286,42 @@ footer {
 	font-size: 14px;
 }
 
+/* ------------------------------------------------------------------ matriz de checkboxes (relaciones) */
+
+.ayuda_matriz {
+	font-style: italic;
+	margin: 6px 0;
+}
+
+.label_matriz {
+	font-weight: bold;
+	margin-right: 8px;
+}
+
+#contenedor_matriz {
+	margin-top: 10px;
+	overflow-x: auto;
+}
+
+.tabla_matriz th {
+	white-space: nowrap;
+}
+
+.celda_matriz {
+	text-align: center;
+}
+
+.celda_matriz input {
+	width: 18px;
+	height: 18px;
+	cursor: pointer;
+}
+
+.celda_no_posible {
+	color: #999;
+	background: #eee;
+}
+
 /* ------------------------------------------------------------------ API.html */
 
 .api_clase h2 {
@@ -334,4 +370,13 @@ footer {
 .api_vacio {
 	font-style: italic;
 	margin: 2px 0 6px;
+}
+
+.api_codigo {
+	background: #f4f4f4;
+	border: 1px solid #ccc;
+	padding: 10px;
+	font-size: 13px;
+	overflow-x: auto;
+	tab-size: 4;
 }

@@ -6,7 +6,7 @@
 
 /**
  * Estructura de usuario: atributos, campo html, información de bd y validaciones por acción.
- * La validación personalizada del DNI está en app/usuario_class.js.
+ * La validación personalizada del DNI está en app/usuario/usuario_class.js.
  *
  * @type {Object}
  */
