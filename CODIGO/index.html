@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8">
+	<title>ET3 - Interfaces de Usuario</title>
+
+	<!-- css -->
+	<link rel="stylesheet" type="text/css" href="./css/IU.css" media="screen" />
+
+	<!-- idiomas -->
+	<script type="text/javascript" src="./locale/Textos_ES.js"></script>
+	<script type="text/javascript" src="./locale/Textos_EN.js"></script>
+
+	<!-- clases generales -->
+	<script type="text/javascript" src="./js/Idioma_class.js"></script>
+	<script type="text/javascript" src="./js/ExternalAccess_class.js"></script>
+	<script type="text/javascript" src="./js/Validaciones_class.js"></script>
+	<script type="text/javascript" src="./js/Dom_class.js"></script>
+	<script type="text/javascript" src="./js/AbstractEntidad_class.js"></script>
+	<script type="text/javascript" src="./js/EntidadGeneral_class.js"></script>
+	<script type="text/javascript" src="./js/Gestor_class.js"></script>
+	<script type="text/javascript" src="./js/Aplicacion_class.js"></script>
+
+	<!-- datos del equipo -->
+	<script type="text/javascript" src="./ET3_Datos_NombreEquipo.js"></script>
+
+	<!-- las estructuras y clases de entidad (app/) las carga Gestor dinámicamente -->
+</head>
+
+<body onload="app = new Aplicacion(); app.iniciar();">
+
+	<header id="header_page" class="bordeado">
+		<span class="text_titulo_app" data-texto="text_titulo_app"></span>
+		<img class="icono_idioma" src="./iconos/Spain.png" data-texto-title="text_idioma_ES" onclick="app.cambiarIdioma('ES');" />
+		<img class="icono_idioma" src="./iconos/United-Kingdom.png" data-texto-title="text_idioma_EN" onclick="app.cambiarIdioma('EN');" />
+		<a id="enlace_api" href="./API.html" target="_blank"><img class="icono_idioma" src="./iconos/FILE.png" data-texto-title="text_api" /></a>
+	</header>
+
+	<nav class="bordeado">
+		<span class="text_titulo_menu" data-texto="text_titulo_menu" onclick="app.alternarMenu();"></span>
+	</nav>
+
+	<aside id="div-menu">
+		<ol id="lista_menu"></ol>
+	</aside>
+
+	<section id="IU_manage_entity">
+		<section id="IU_manage_head">
+			<div id="title_page" class="bordeado"><span id="text_title_page"></span></div>
+			<div id="add_search_columns">
+				<img id="botonADD" src="./iconos/ADD.png" data-texto-title="accion_ADD" onclick="app.abrirFormulario('ADD');" />
+				<img id="botonSEARCH" src="./iconos/SEARCH.png" data-texto-title="accion_SEARCH" onclick="app.abrirFormulario('SEARCH');" />
+				<label id="label_seleccioncolumnas" class="label_seleccioncolumnas" for="seleccioncolumnas" data-texto="label_seleccioncolumnas"></label>
+				<select id="seleccioncolumnas" multiple></select>
+			</div>
+		</section>
+
+		<section id="IU_manage_table"></section>
+	</section>
+
+	<section id="Div_IU_form" class="div_IU_form bordeado">
+		<div class="contenidoForm" id="contenidoForm">
+			<div class="class_titulo_form">
+				<span id="class_contenido_titulo_form"></span>
+			</div>
+			<div id="contenedor_IU_form"></div>
+			<br>
+			<img src="./iconos/BACK.png" data-texto-title="text_volver" onclick="app.cerrarFormulario();" />
+		</div>
+	</section>
+
+	<!-- overlay y modal para los errores de acción -->
+	<div id="modal_action_overlay"></div>
+	<div id="error_action_modal">
+		<span id="error_action_msg"></span>
+		<button onclick="app.dom.cerrarModalError();">X</button>
+	</div>
+
+	<section id="datos_equipo" class="bordeado"></section>
+
+	<footer class="bordeado"><span class="text_titulo_pie" data-texto="text_titulo_pie"></span></footer>
+
+</body>
+
+</html>
