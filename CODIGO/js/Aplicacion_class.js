@@ -6,7 +6,7 @@
 
 /**
  * Arranque de la aplicación: datos del equipo, menú dinámico con las entidades de app/
- * (sueltas o en un subdirectorio por entidad),
+ * (un subdirectorio por entidad, o estructuras sueltas),
  * selección de entidad (a través de Gestor) e idioma.
  *
  * @class
@@ -117,44 +117,83 @@ class Aplicacion {
 	// ------------------------------------------------------------------ menú
 
 	/**
-	 * Obtiene los ficheros del directorio app/ leyendo el listado que genera el servidor web
-	 * (Apache con Options Indexes, Live Server...). Busca en app/ y en cada subdirectorio de app/
-	 * (un directorio por entidad, p.e. app/persona/). Los ficheros .js cuyo nombre contiene
-	 * "estructura" son estructuras de entidad. El nombre de la entidad es el del directorio que
-	 * contiene la estructura (app/persona/estructura_persona.js → persona) o, si la estructura
-	 * está suelta en app/, el nombre del fichero sin "estructura" ni la extensión.
+	 * Obtiene las entidades de app/ leyendo el listado de directorios que genera el servidor web
+	 * (Apache con Options Indexes, Live Server...). Solo es entidad lo que tiene una estructura:
+	 * - cada subdirectorio de app/ con algún fichero .js que define una estructura (ver
+	 *   contieneEstructura), con el nombre del directorio (app/persona/ → persona);
+	 * - cada fichero .js suelto en app/ con "estructura" en el nombre que define una estructura
+	 *   (estructura_persona.js → persona).
+	 * Un directorio vacío, o con ficheros .js que no definen ninguna estructura, no sale en el menú.
 	 *
-	 * @returns {Promise<{estructuras: Object<string, string>, ficheros: string[], listado: boolean}>}
-	 * Entidad → ruta de su estructura relativa a app/ (p.e. persona/estructura_persona.js),
-	 * rutas de todos los ficheros .js y si el listado se ha podido leer.
+	 * @returns {Promise<{entidades: Object<string, {directorio: string, ficheros: string[]}>, listado: boolean}>}
+	 * Entidad → su directorio (relativo a app/, vacío si está suelta) y las rutas de sus ficheros
+	 * .js relativas a app/, con los que definen una estructura primero; y si el listado se ha
+	 * podido leer.
 	 */
 	async listarFicherosApp() {
-		const resultado = { estructuras: {}, ficheros: [], listado: false };
+		const resultado = { entidades: {}, listado: false };
 		const base = new URL(Gestor.DIR_APP, document.baseURI);
 		const raiz = await this.leerListado(base);
 		if (raiz === null) {
 			return resultado;
 		}
 		resultado.listado = true;
-		resultado.ficheros.push(...raiz.ficheros);
 		for (const directorio of raiz.directorios) {
 			const contenido = await this.leerListado(new URL(encodeURIComponent(directorio) + '/', base));
-			if (contenido !== null) {
-				resultado.ficheros.push(...contenido.ficheros.map((f) => directorio + '/' + f));
-			}
-		}
-		for (const ruta of resultado.ficheros) {
-			const nombre = ruta.substring(ruta.lastIndexOf('/') + 1);
-			if (!/estructura/i.test(nombre)) {
+			if (contenido === null) {
 				continue;
 			}
-			// en un subdirectorio, la entidad es el nombre del directorio (app/persona/... → persona)
-			const entidad = ruta.includes('/') ? ruta.substring(0, ruta.indexOf('/')) : Aplicacion.nombreEntidadDesdeFichero(nombre);
-			if (!(entidad in resultado.estructuras)) {
-				resultado.estructuras[entidad] = ruta;
+			const ficheros = contenido.ficheros.map((f) => directorio + '/' + f);
+			const conEstructura = [];
+			for (const fichero of ficheros) {
+				if (await this.contieneEstructura(fichero)) {
+					conEstructura.push(fichero);
+				}
+			}
+			if (conEstructura.length > 0) {
+				resultado.entidades[directorio] = {
+					directorio: directorio + '/',
+					ficheros: [...conEstructura, ...ficheros.filter((f) => !conEstructura.includes(f))],
+				};
+			}
+		}
+		for (const fichero of raiz.ficheros) {
+			if (!/estructura/i.test(fichero) || !(await this.contieneEstructura(fichero))) {
+				continue;
+			}
+			const entidad = Aplicacion.nombreEntidadDesdeFichero(fichero);
+			if (!(entidad in resultado.entidades)) {
+				const clase = raiz.ficheros.filter((f) => f.toLowerCase() === (entidad + '_class.js').toLowerCase());
+				resultado.entidades[entidad] = { directorio: '', ficheros: [fichero, ...clase] };
 			}
 		}
 		return resultado;
+	}
+
+	/**
+	 * Indica si un fichero de app/ define una estructura de entidad, leyendo su texto sin
+	 * ejecutarlo: debe declarar una variable con un objeto (const, let o var X = {) que
+	 * contenga las propiedades entity y attributes (con o sin comillas en el nombre).
+	 *
+	 * @param {string} fichero Ruta del fichero relativa a app/.
+	 * @returns {Promise<boolean>} true si define una estructura.
+	 */
+	async contieneEstructura(fichero) {
+		let texto;
+		try {
+			const respuesta = await fetch(Gestor.DIR_APP + fichero);
+			if (!respuesta.ok) {
+				return false;
+			}
+			texto = await respuesta.text();
+		}
+		catch (e) {
+			return false;
+		}
+		const sinComentarios = texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+		return /(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*\{/.test(sinComentarios)
+			&& /(?:\bentity|["']entity["'])\s*:/.test(sinComentarios)
+			&& /(?:\battributes|["']attributes["'])\s*:/.test(sinComentarios);
 	}
 
 	/**
@@ -230,14 +269,15 @@ class Aplicacion {
 	}
 
 	/**
-	 * Crea el menú con una opción por cada estructura encontrada en app/ o en sus subdirectorios.
+	 * Crea el menú con una opción por cada entidad de app/ (cada subdirectorio que contiene una
+	 * estructura y cada estructura suelta).
 	 * Si no se puede leer el directorio, muestra un aviso en el menú.
 	 *
 	 * @returns {Promise<void>}
 	 */
 	async crearMenu() {
 		this.ficherosApp = await this.listarFicherosApp();
-		const entidades = Object.keys(this.ficherosApp.estructuras).sort();
+		const entidades = Object.keys(this.ficherosApp.entidades).sort();
 		if (entidades.length === 0) {
 			const lista = document.getElementById('lista_menu');
 			lista.innerHTML = '';

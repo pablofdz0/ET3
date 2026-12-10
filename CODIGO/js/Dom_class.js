@@ -330,7 +330,7 @@ class Dom {
 	 */
 	crearCampo(form, atributo, def, accion) {
 		const html = def.html || {};
-		const tag = String(html.tag || 'input').toLowerCase();
+		const tag = this.tagCampo(def);
 
 		const div = this.crearElemento('div', { id: 'div_' + atributo, class: 'campo_form' });
 		const label = this.crearElemento('label', { id: 'label_' + atributo, for: atributo }, atributo);
@@ -528,6 +528,21 @@ class Dom {
 	}
 
 	/**
+	 * Devuelve el tag con el que se crea el campo de un atributo (html.tag en minúsculas, input
+	 * por defecto). Un select o radio sin html.options no permitiría elegir nada, así que se crea
+	 * como input.
+	 *
+	 * @param {Object} def Definición del atributo.
+	 * @returns {string} Tag del campo (input, textarea, select, radio o checkbox).
+	 */
+	tagCampo(def) {
+		const html = def.html || {};
+		const tag = String(html.tag || 'input').toLowerCase();
+		const sinOpciones = !(Array.isArray(html.options) && html.options.length > 0);
+		return ((tag === 'select' || tag === 'radio') && sinOpciones) ? 'input' : tag;
+	}
+
+	/**
 	 * Indica si el campo de un atributo admite varios valores.
 	 *
 	 * @param {Object} def Definición del atributo.
@@ -535,7 +550,7 @@ class Dom {
 	 */
 	esMultivalor(def) {
 		const html = def.html || {};
-		return Boolean(html.multiple) && ['select', 'checkbox', 'radio'].includes(String(html.tag).toLowerCase());
+		return Boolean(html.multiple) && ['select', 'checkbox', 'radio'].includes(this.tagCampo(def));
 	}
 
 	/**
@@ -572,7 +587,7 @@ class Dom {
 		else {
 			lista = this.esMultivalor(def) ? String(valor).split(',') : [String(valor)];
 		}
-		const tag = String((def.html || {}).tag || 'input').toLowerCase();
+		const tag = this.tagCampo(def);
 
 		if (tag === 'radio' || tag === 'checkbox') {
 			this.opcionesGrupo(atributo).forEach((input) => {
@@ -604,7 +619,7 @@ class Dom {
 	 * @returns {string} Valor del campo.
 	 */
 	getValor(atributo, def) {
-		const tag = String((def.html || {}).tag || 'input').toLowerCase();
+		const tag = this.tagCampo(def);
 		if (tag === 'radio' || tag === 'checkbox') {
 			return this.opcionesGrupo(atributo).filter((i) => i.checked).map((i) => i.value).join(',');
 		}
@@ -631,7 +646,7 @@ class Dom {
 	 * @returns {string[]} Valores marcados.
 	 */
 	getValores(atributo, def) {
-		const tag = String((def.html || {}).tag || 'input').toLowerCase();
+		const tag = this.tagCampo(def);
 		if (tag === 'radio' || tag === 'checkbox') {
 			return this.opcionesGrupo(atributo).filter((i) => i.checked).map((i) => i.value);
 		}
@@ -667,7 +682,7 @@ class Dom {
 	 * @returns {void}
 	 */
 	bloquearCampo(atributo, def) {
-		const tag = String((def.html || {}).tag || 'input').toLowerCase();
+		const tag = this.tagCampo(def);
 		if (tag === 'radio' || tag === 'checkbox') {
 			this.opcionesGrupo(atributo).forEach((i) => { i.disabled = true; });
 			return;

@@ -1,382 +1,745 @@
 /*
  * IU.css
- * Todas las reglas de estilo de la interfaz.
+ * Todas las reglas de estilo de la interfaz (index.html y API.html).
+ * La estructura html (ids y clases) es la de la ET2; aquí solo se define su aspecto.
  */
+
+/* ------------------------------------------------------------------ variables */
+
+:root {
+	--tinta: #1C2430;
+	--pizarra: #5A6573;
+	--linea: #D9DEE4;
+	--fondo: #F2F4F6;
+	--blanco: #FFFFFF;
+	--ria: #1F5673;
+	--ria-claro: #E3EDF2;
+	--error: #B3261E;
+	--error-fondo: #FCEEEE;
+	--correcto: #2E7D4F;
+	--radio: 8px;
+	--fuente: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
 
 /* ------------------------------------------------------------------ general */
 
+* {
+	box-sizing: border-box;
+}
+
 body {
-	font-family: Arial, Helvetica, sans-serif;
-	margin: 0 10px;
-	background: #fafafa;
-	color: #222;
+	margin: 0;
+	font-family: var(--fuente);
+	font-size: 15px;
+	line-height: 1.5;
+	color: var(--tinta);
+	background: var(--fondo);
 }
 
+a {
+	color: var(--ria);
+}
+
+img {
+	vertical-align: middle;
+}
+
+:focus-visible {
+	outline: 2px solid var(--ria);
+	outline-offset: 2px;
+}
+
+/* las secciones de la ET2 llevan la clase bordeado: aquí son bloques blancos */
 .bordeado {
-	border-width: 1px;
-	border-style: solid;
-	border-color: #555;
-	padding: 6px;
-	margin: 6px 0;
+	background: var(--blanco);
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
+	padding: 12px 16px;
+	margin: 12px 24px;
 }
 
-/* ------------------------------------------------------------------ cabecera, menú y pie */
+/* ------------------------------------------------------------------ cabecera */
 
 #header_page {
-	font-size: 40px;
-	text-align: center;
-	background: #e8eef7;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 14px 24px;
+	border: none;
+	border-radius: 0;
+	background: var(--ria);
+	color: var(--blanco);
 }
 
-#header_page img,
+#header_page > span {
+	margin-right: auto;
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
 .icono_idioma {
-	height: 32px;
-	margin-left: 10px;
-	vertical-align: middle;
+	height: 28px;
+	padding: 4px;
+	border-radius: 6px;
 	cursor: pointer;
 }
 
-nav span {
+.icono_idioma:hover {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+/* el icono de la API es oscuro: se aclara sobre la banda azul */
+#enlace_api .icono_idioma,
+#header_page a[href="./index.html"] .icono_idioma {
+	filter: brightness(0) invert(1);
+}
+
+/* ------------------------------------------------------------------ menú */
+
+nav.bordeado {
+	margin-top: 16px;
+	padding: 0;
+	border: none;
+	background: none;
+}
+
+.text_titulo_menu {
+	display: inline-block;
+	padding: 8px 14px;
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
+	background: var(--blanco);
+	font-weight: 600;
 	cursor: pointer;
-	font-weight: bold;
+	user-select: none;
+}
+
+.text_titulo_menu::after {
+	content: " ▾";
+	color: var(--pizarra);
+}
+
+.text_titulo_menu:hover {
+	border-color: var(--ria);
 }
 
 #div-menu {
-	background: #f0f0f0;
-	border: 1px solid #999;
-	padding: 4px 10px;
+	margin: 8px 24px 0;
+	padding: 10px;
+	background: var(--blanco);
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
 }
 
-#div-menu .opcionmenu {
+#lista_menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#div-menu .opcionmenu span {
+	display: block;
+	padding: 6px 12px;
+	border-radius: 6px;
+	color: var(--ria);
 	cursor: pointer;
-	padding: 3px 0;
 }
 
-#div-menu .opcionmenu:hover {
-	text-decoration: underline;
+#div-menu .opcionmenu span:hover {
+	background: var(--ria-claro);
 }
 
-footer {
-	text-align: center;
-	font-size: 12px;
+/* ------------------------------------------------------------------ gestión de la entidad */
+
+#IU_manage_entity {
+	margin: 0 24px;
 }
 
-/* ------------------------------------------------------------------ gestión de entidad */
+#IU_manage_head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 20px 0 12px;
+}
 
 #title_page {
-	font-size: 22px;
-	font-weight: bold;
-	text-align: center;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
 }
 
-#add_search_columns img {
-	height: 32px;
-	margin-right: 8px;
-	vertical-align: middle;
+#text_title_page {
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+#add_search_columns {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+#add_search_columns > img {
+	height: 38px;
+	padding: 7px;
+	background: var(--blanco);
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
 	cursor: pointer;
 }
 
-#seleccioncolumnas {
-	vertical-align: top;
-	min-width: 180px;
+#add_search_columns > img:hover {
+	border-color: var(--ria);
+	background: var(--ria-claro);
 }
 
 .label_seleccioncolumnas {
-	margin: 0 6px 0 20px;
-	vertical-align: top;
+	margin: 9px 0 0 12px;
+	color: var(--pizarra);
+	font-size: 14px;
+}
+
+#seleccioncolumnas {
+	min-width: 190px;
+	max-height: 92px;
+	padding: 4px;
+	font: inherit;
+	font-size: 13px;
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
+	background: var(--blanco);
 }
 
 /* ------------------------------------------------------------------ tabla de datos */
 
 #IU_manage_table {
 	overflow-x: auto;
+	background: var(--blanco);
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
 }
 
-.tabla_datos,
-#tabla_equipo {
+.tabla_datos {
+	width: 100%;
 	border-collapse: collapse;
-	margin: 8px 0;
+	font-variant-numeric: tabular-nums;
 }
 
 .tabla_datos th,
-.tabla_datos td,
-#tabla_equipo th,
-#tabla_equipo td {
-	border: 1px solid #000;
-	padding: 4px 8px;
-	word-wrap: break-word;
-	max-width: 300px;
+.tabla_datos td {
+	padding: 9px 12px;
+	text-align: left;
+	border-bottom: 1px solid var(--linea);
+	max-width: 280px;
+	overflow-wrap: anywhere;
 }
 
-.tabla_datos th,
-#tabla_equipo th {
-	background: #dde5f0;
+.tabla_datos th {
+	position: sticky;
+	top: 0;
+	background: var(--fondo);
+	color: var(--pizarra);
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
-.tabla_datos tbody tr:nth-child(even) {
-	background: #f3f3f3;
+.tabla_datos tbody tr:last-child td {
+	border-bottom: none;
 }
 
-.col_accion {
+.tabla_datos tbody tr:hover {
+	background: #F7F9FA;
+}
+
+.tabla_datos .col_accion {
+	width: 1%;
 	text-align: center;
+	white-space: nowrap;
 }
 
 .icono_accion {
-	height: 22px;
+	height: 30px;
+	padding: 6px;
+	border-radius: 6px;
 	cursor: pointer;
+	opacity: 0.75;
+}
+
+.icono_accion:hover {
+	opacity: 1;
+	background: var(--ria-claro);
 }
 
 .mensaje_tabla {
-	font-style: italic;
+	margin: 0;
+	padding: 28px 16px;
+	text-align: center;
+	color: var(--pizarra);
 }
 
-/* ------------------------------------------------------------------ formulario (ventana modal) */
+/* ------------------------------------------------------------------ formulario (diálogo) */
 
 .div_IU_form {
-	width: 100%;
-	height: 100%;
 	position: fixed;
-	background-color: rgba(250, 249, 249, 0.95);
-	top: 0;
-	left: 0;
+	inset: 0;
 	z-index: 10;
 	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	overflow-y: auto;
+	background: rgba(28, 36, 48, 0.45);
 }
 
 .contenidoForm {
-	background: rgba(217, 213, 213, 0.95);
-	position: absolute;
-	z-index: 20;
-	border-radius: 5px;
-	width: 80%;
-	height: 78.5%;
-	margin-top: 6%;
-	margin-left: 7%;
-	border: 1px solid #000;
-	overflow-y: auto;
-	overflow-x: auto;
-	scroll-behavior: smooth;
-	padding-bottom: 10px;
-}
-
-.contenidoForm > img {
-	height: 32px;
-	margin-left: 20px;
-	cursor: pointer;
+	position: relative;
+	width: min(780px, 94vw);
+	margin: 5vh auto;
+	padding-bottom: 20px;
+	background: var(--blanco);
+	border-radius: 12px;
+	box-shadow: 0 18px 48px rgba(28, 36, 48, 0.28);
+	overflow: hidden;
 }
 
 .class_titulo_form {
-	position: relative;
-	height: 80px;
-	width: 100%;
-	background: #ffff99;
-	color: #333;
+	padding: 18px 72px 18px 28px;
+	background: var(--ria);
+	color: var(--blanco);
 }
 
 #class_contenido_titulo_form {
-	left: 50%;
-	position: absolute;
-	top: 50%;
-	transform: translate(-50%, -50%);
-	font-weight: bold;
-	font-size: 20px;
+	font-size: 19px;
+	font-weight: 600;
+}
+
+#contenedor_IU_form {
+	padding: 22px 28px 0;
 }
 
 .formulario {
-	position: relative;
-	top: 20px;
-	left: 20px;
-	padding-bottom: 20px;
+	margin: 0;
 }
 
+/* cada campo: etiqueta a la izquierda, campo a la derecha y mensaje de error debajo del campo */
 .campo_form {
-	margin-bottom: 12px;
+	display: grid;
+	grid-template-columns: 190px minmax(0, 1fr);
+	column-gap: 18px;
+	align-items: start;
+	margin-bottom: 4px;
 }
 
 .campo_form > label {
-	display: inline-block;
-	min-width: 180px;
-	vertical-align: top;
-	font-weight: bold;
+	grid-column: 1;
+	padding-top: 7px;
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.campo_form > :not(label) {
+	grid-column: 2;
+	justify-self: start;
+	max-width: 100%;
+}
+
+.campo_form input:not([type="radio"]):not([type="checkbox"]),
+.campo_form select,
+.campo_form textarea {
+	padding: 7px 10px;
+	font: inherit;
+	color: var(--tinta);
+	background: var(--blanco);
+	border: 1px solid #BFC7D0;
+	border-radius: 6px;
+}
+
+.campo_form input[type="file"] {
+	padding: 5px;
+}
+
+.campo_form input:focus,
+.campo_form select:focus,
+.campo_form textarea:focus {
+	outline: none;
+	border-color: var(--ria);
+	box-shadow: 0 0 0 3px var(--ria-claro);
 }
 
 .grupo_opciones {
-	display: inline-block;
-	vertical-align: top;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 2px;
+	padding-top: 6px;
+}
+
+.grupo_opciones input {
+	accent-color: var(--ria);
+	margin: 0 4px 0 0;
 }
 
 .label_opcion {
-	margin: 0 12px 0 3px;
+	margin-right: 14px;
 }
 
-.campo_ok {
-	border: 2px solid green;
+.campo_ok,
+.campo_form .campo_ok {
+	border-color: var(--correcto) !important;
 }
 
-.campo_error {
-	border: 2px solid red;
+.campo_error,
+.campo_form .campo_error {
+	border-color: var(--error) !important;
+	background: var(--error-fondo) !important;
 }
 
-.campo_bloqueado {
-	background: #e6e6e6;
+.campo_bloqueado,
+.campo_form .campo_bloqueado {
+	color: var(--pizarra) !important;
+	background: var(--fondo) !important;
 }
 
 .error_campo {
 	display: none;
-	color: #c00;
-	margin-left: 10px;
-	font-size: 14px;
+	margin-top: 4px;
+	color: var(--error);
+	font-size: 13px;
+	line-height: 1.4;
 }
 
-#datos_equipo .error_campo,
-#lista_menu .error_campo {
+/* en el formulario el hueco del mensaje está siempre reservado (aunque esté vacío), para que al
+   aparecer un error no se desplace lo que hay debajo (por ejemplo el botón que se está pulsando) */
+.campo_form .error_campo {
+	display: block !important;
+	min-height: 22px;
+	margin-top: 2px;
+}
+
+#lista_menu .error_campo,
+#datos_equipo .error_campo {
 	display: block;
+	margin: 0;
 }
 
 #link_foto_persona {
-	margin-left: 10px;
+	margin-top: 4px;
+	font-size: 14px;
+}
+
+#div_boton {
+	margin: 22px 0 0 208px;
 }
 
 #submit_button {
-	background: none;
+	display: inline-flex;
+	align-items: center;
+	padding: 9px 22px;
+	background: var(--ria);
 	border: none;
+	border-radius: var(--radio);
 	cursor: pointer;
 }
 
+#submit_button:hover {
+	background: #174459;
+}
+
+/* el icono de la acción es oscuro: se aclara sobre el botón */
 #submit_button img {
-	height: 40px;
+	height: 22px;
+	filter: brightness(0) invert(1);
 }
 
-/* ------------------------------------------------------------------ modal de error */
-
-#error_action_modal {
-	position: fixed;
-	z-index: 9999;
-	display: none;
-	border: 3px solid #c00;
-	border-radius: 10px;
-	background-color: white;
-	padding: 15px;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	min-width: 250px;
-	text-align: center;
-}
-
-#error_action_modal button {
-	margin-left: 15px;
+/* botón de volver: arriba a la derecha, en la banda del título */
+.contenidoForm > img {
+	position: absolute;
+	top: 14px;
+	right: 16px;
+	height: 36px;
+	padding: 7px;
+	border-radius: var(--radio);
+	filter: brightness(0) invert(1);
 	cursor: pointer;
 }
+
+.contenidoForm > img:hover {
+	background: rgba(0, 0, 0, 0.35);
+}
+
+.contenidoForm > br {
+	display: none;
+}
+
+/* ------------------------------------------------------------------ modal de error de acción */
 
 #modal_action_overlay {
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background-color: rgba(0, 0, 0, 0.5);
-	display: none;
+	inset: 0;
 	z-index: 9998;
+	display: none;
+	background: rgba(28, 36, 48, 0.45);
 }
 
-/* ------------------------------------------------------------------ datos del equipo */
+#error_action_modal {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	z-index: 9999;
+	display: none;
+	min-width: 300px;
+	max-width: min(520px, 92vw);
+	padding: 18px 52px 18px 20px;
+	transform: translate(-50%, -50%);
+	background: var(--blanco);
+	border-left: 5px solid var(--error);
+	border-radius: var(--radio);
+	box-shadow: 0 18px 48px rgba(28, 36, 48, 0.28);
+}
 
-#datos_equipo {
-	font-size: 14px;
+#error_action_msg {
+	color: var(--error);
+	font-weight: 600;
+}
+
+#error_action_modal button {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 30px;
+	height: 30px;
+	font: inherit;
+	color: var(--pizarra);
+	background: none;
+	border: 1px solid var(--linea);
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+#error_action_modal button:hover {
+	background: var(--fondo);
 }
 
 /* ------------------------------------------------------------------ matriz de checkboxes (relaciones) */
 
 .ayuda_matriz {
-	font-style: italic;
-	margin: 6px 0;
+	margin: 0;
+	padding: 12px 16px;
+	color: var(--pizarra);
+	border-bottom: 1px solid var(--linea);
 }
 
 .label_matriz {
-	font-weight: bold;
-	margin-right: 8px;
+	display: inline-block;
+	margin: 14px 10px 0 16px;
+	font-weight: 600;
+}
+
+#matriz_id_rol {
+	margin-top: 14px;
+	padding: 6px 10px;
+	font: inherit;
+	border: 1px solid #BFC7D0;
+	border-radius: 6px;
 }
 
 #contenedor_matriz {
-	margin-top: 10px;
+	margin-top: 12px;
 	overflow-x: auto;
 }
 
-.tabla_matriz th {
+#contenedor_matriz .mensaje_tabla {
+	padding: 20px 16px;
+}
+
+.tabla_matriz th:first-child {
+	color: var(--tinta);
+	font-weight: 600;
+	background: var(--blanco);
 	white-space: nowrap;
 }
 
-.celda_matriz {
+.tabla_matriz thead th,
+.tabla_matriz tr:first-child th {
 	text-align: center;
+	background: var(--fondo);
+}
+
+.celda_matriz {
+	text-align: center !important;
 }
 
 .celda_matriz input {
 	width: 18px;
 	height: 18px;
+	accent-color: var(--ria);
 	cursor: pointer;
 }
 
 .celda_no_posible {
-	color: #999;
-	background: #eee;
+	color: #A9B1BA;
+	background: repeating-linear-gradient(135deg, transparent 0 6px, var(--fondo) 6px 12px);
+}
+
+/* ------------------------------------------------------------------ datos del equipo y pie */
+
+#datos_equipo {
+	margin-top: 28px;
+	font-size: 14px;
+}
+
+#tabla_equipo {
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+#tabla_equipo th,
+#tabla_equipo td {
+	padding: 5px 14px 5px 0;
+	text-align: left;
+}
+
+#tabla_equipo th {
+	color: var(--pizarra);
+	font-size: 13px;
+	font-weight: 600;
+	border-bottom: 1px solid var(--linea);
+}
+
+footer.bordeado {
+	text-align: center;
+	color: var(--pizarra);
+	font-size: 13px;
+	background: none;
+	border: none;
+}
+
+/* ------------------------------------------------------------------ pantallas estrechas */
+
+@media (max-width: 700px) {
+	.bordeado,
+	#div-menu,
+	#IU_manage_entity {
+		margin-left: 12px;
+		margin-right: 12px;
+	}
+
+	#header_page {
+		padding: 12px;
+	}
+
+	#header_page > span {
+		font-size: 18px;
+	}
+
+	.campo_form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.campo_form > label,
+	.campo_form > :not(label) {
+		grid-column: 1;
+	}
+
+	.campo_form > label {
+		padding-top: 0;
+		margin-bottom: 4px;
+	}
+
+	#div_boton {
+		margin-left: 0;
+	}
+
+	#contenedor_IU_form,
+	.class_titulo_form {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
 }
 
 /* ------------------------------------------------------------------ API.html */
 
+body.api section.bordeado {
+	max-width: 1100px;
+}
+
 .api_clase h2 {
 	margin-top: 0;
-	color: #1d3d6e;
+	color: var(--ria);
+}
+
+.api_clase h3 {
+	margin-top: 24px;
 }
 
 .api_fichero {
 	font-size: 13px;
-	color: #555;
+	color: var(--pizarra);
 }
 
 .api_funcion {
-	border-left: 4px solid #9db3d6;
-	padding: 2px 12px;
 	margin: 12px 0;
-	background: #fff;
+	padding: 2px 14px;
+	border-left: 3px solid var(--ria-claro);
 }
 
 .api_funcion h4 {
-	margin: 6px 0;
+	margin: 8px 0;
 }
 
 .api_funcion h5 {
-	margin: 8px 0 4px;
+	margin: 10px 0 4px;
+	color: var(--pizarra);
 }
 
 .api_tabla {
 	border-collapse: collapse;
-	margin: 4px 0 8px;
+	margin: 4px 0 10px;
 	font-size: 14px;
 }
 
 .api_tabla th,
 .api_tabla td {
-	border: 1px solid #888;
-	padding: 3px 8px;
+	padding: 4px 10px;
 	text-align: left;
 	vertical-align: top;
+	border: 1px solid var(--linea);
 }
 
 .api_tabla th {
-	background: #dde5f0;
+	background: var(--fondo);
+	color: var(--pizarra);
 }
 
 .api_vacio {
-	font-style: italic;
 	margin: 2px 0 6px;
+	font-style: italic;
+	color: var(--pizarra);
 }
 
 .api_codigo {
-	background: #f4f4f4;
-	border: 1px solid #ccc;
-	padding: 10px;
-	font-size: 13px;
 	overflow-x: auto;
+	padding: 12px;
+	font-size: 13px;
 	tab-size: 4;
+	background: var(--fondo);
+	border: 1px solid var(--linea);
+	border-radius: var(--radio);
 }

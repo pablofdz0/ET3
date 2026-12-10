@@ -114,20 +114,24 @@ class Validaciones {
 
 	/**
 	 * Separa los parámetros de una regla de la estructura en su parámetro y su código de error.
-	 * El código de error es siempre el último elemento. En las reglas de fichero
-	 * (max_size_file, type_file, format_name_file) el parámetro es la unión de los objetos anteriores.
+	 * El código de error es el último elemento si es un texto. En las reglas de fichero
+	 * (max_size_file, type_file, format_name_file) el parámetro es la unión de los objetos.
+	 * Si la regla no trae código de error (p.e. [11]), se genera ATRIBUTO_REGLA_ko.
 	 *
 	 * @param {string} regla Nombre de la regla.
 	 * @param {Array} definicion Array de la regla en la estructura, p.e. [8, 'dni_min_size_ko'].
+	 * @param {string} [atributo=''] Atributo al que pertenece la regla (para generar el código).
 	 * @returns {{parametro: *, codigo: string}} Parámetro de la regla y código de error.
 	 */
-	leerRegla(regla, definicion) {
+	leerRegla(regla, definicion, atributo = '') {
 		const lista = [].concat(definicion);
-		const codigo = lista[lista.length - 1];
+		const tieneCodigo = lista.length > 1 && typeof lista[lista.length - 1] === 'string';
+		const codigo = tieneCodigo ? lista[lista.length - 1] : (atributo ? atributo + '_' : '') + regla + '_ko';
+		const parametros = tieneCodigo ? lista.slice(0, -1) : lista;
 		if (['max_size_file', 'type_file', 'format_name_file'].includes(regla)) {
-			return { parametro: Object.assign({}, ...lista.slice(0, -1)), codigo: codigo };
+			return { parametro: Object.assign({}, ...parametros.filter((p) => p && typeof p === 'object')), codigo: codigo };
 		}
-		return { parametro: lista[0], codigo: codigo };
+		return { parametro: parametros[0], codigo: codigo };
 	}
 
 	/**

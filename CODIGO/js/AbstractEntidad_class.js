@@ -401,7 +401,7 @@ class AbstractEntidad {
 		}
 
 		for (const regla in reglas) {
-			const { parametro, codigo } = this.validaciones.leerRegla(regla, reglas[regla]);
+			const { parametro, codigo } = this.validaciones.leerRegla(regla, reglas[regla], atributo);
 			let correcto;
 			if (regla === 'personalized') {
 				correcto = this.validacionPersonalizada(atributo, valor, accion, ficheros);
